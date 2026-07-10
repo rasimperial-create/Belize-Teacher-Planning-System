@@ -1,0 +1,228 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, email, displayName, school, grade, subject, role, createdAt
+    //
+    // Collection: curriculum
+    // Fields: id, grade, subject, strand, topic, subtopic, outcomes, authorUid
+    //
+    // Collection: calendars
+    // Fields: year, startDate, endDate, cycles, holidays, authorUid
+    //
+    // Collection: pacingMaps
+    // Fields: id, cycle, grade, subject, weeks, authorUid
+    //
+    // Collection: unitPlans
+    // Fields: id, title, pacingMapId, objectives, authorUid
+    //
+    // Collection: weeklyPlans
+    // Fields: id, pacingMapId, weekNumber, days, authorUid
+    //
+    // Collection: lessonPlans
+    // Fields: id, weeklyPlanId, day, subject, topic, subtopic, content, isCompleted, authorUid
+    //
+    // Collection: resourcePacks
+    // Fields: id, lessonPlanId, type, content, authorUid
+    //
+    // Collection: curriculumGuides
+    // Fields: id, fileName, fileType, uploadDate, uploadedBy, grade, subject, cycles, topicCount, outcomeCount, status, rawText, authorUid
+    //
+    // Collection: assessments
+    // Fields: id, title, type, content, answerKey, outcomes, authorUid
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && ('authorUid' in resource.data) && request.auth.uid == resource.data.authorUid;
+    }
+
+    function isNewDocOwner() {
+      return isAuthenticated() && ('authorUid' in request.resource.data) && request.auth.uid == request.resource.data.authorUid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (
+          (request.auth.token.email == "galampu@gmail.com" && request.auth.token.email_verified == true) ||
+          (request.auth.token.email == "galampu1983@gmail.com" && request.auth.token.email_verified == true) ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+        );
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).changedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return ('uid' in data) && ('email' in data) &&
+             data.uid == request.auth.uid &&
+             isValidEmail(data.email) &&
+             data.email.size() < 256 &&
+             (!('displayName' in data) || data.displayName.size() < 100) &&
+             (!('school' in data) || data.school.size() < 200) &&
+             (data.role == 'teacher' || data.role == 'admin' || !('role' in data));
+    }
+
+    function isValidCurriculum(data) {
+      return ('grade' in data) && ('subject' in data) && ('strand' in data) && ('topic' in data) && ('authorUid' in data) && ('learningOutcomes' in data) &&
+             data.grade is string && data.grade.size() < 100 &&
+             data.subject is string && data.subject.size() < 100 &&
+             data.strand is string && data.strand.size() < 500 &&
+             data.topic is string && data.topic.size() < 500 &&
+             (!('subtopic' in data) || (data.subtopic is string && data.subtopic.size() < 500)) &&
+             data.learningOutcomes is list && data.learningOutcomes.size() < 100;
+    }
+
+    function isValidCalendar(data) {
+      return ('year' in data) && ('authorUid' in data) &&
+             data.year is string && data.year.size() < 20;
+    }
+
+    function isValidPacingMap(data) {
+      return ('cycle' in data) && ('grade' in data) && ('subject' in data) && ('authorUid' in data);
+    }
+
+    // Keep lax structure for Lesson Plans as content shapes are diverse
+    function isValidLessonPlan(data) {
+      return (!('topic' in data) || (data.topic is string && data.topic.size() < 500)) &&
+             (!('content' in data) || data.content.size() < 500000);
+    }
+
+    function isValidCurriculumGuide(data) {
+      return ('fileName' in data) && ('authorUid' in data) &&
+             data.fileName is string && data.fileName.size() < 2000 &&
+             (!('status' in data) || data.status is string);
+    }
+
+    function isValidCurriculumFile(data) {
+      return ('name' in data) && ('type' in data) && ('path' in data) && ('status' in data) && ('authorUid' in data) && ('workspaceId' in data) &&
+             data.name is string && data.name.size() < 500 &&
+             data.path is string && data.path.size() < 1000 &&
+             (data.status == 'Pending' || data.status == 'Processing' || data.status == 'Completed' || data.status == 'Failed' || data.status == 'Skipped');
+    }
+
+    function isValidCurriculumFolder(data) {
+      return ('name' in data) && ('path' in data) && ('authorUid' in data) && ('workspaceId' in data) && ('fileIds' in data) &&
+             data.name is string && data.name.size() < 500 &&
+             data.path is string && data.path.size() < 1000 &&
+             data.fileIds is list;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'teacher' || isAdmin());
+      allow update: if (isOwner(userId) || isAdmin()) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin()) && areImmutableFieldsUnchanged(['uid', 'createdAt']);
+    }
+
+    match /curriculum/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner() && isValidCurriculum(request.resource.data);
+      allow update: if (isDocOwner() || isAdmin()) && isValidCurriculum(request.resource.data) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /calendars/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner() && isValidCalendar(request.resource.data);
+      allow update: if (isDocOwner() || isAdmin()) && isValidCalendar(request.resource.data) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /pacingMaps/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner() && isValidPacingMap(request.resource.data);
+      allow update: if (isDocOwner() || isAdmin()) && isValidPacingMap(request.resource.data) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /unitPlans/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner();
+      allow update: if (isDocOwner() || isAdmin()) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /weeklyPlans/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner();
+      allow update: if (isDocOwner() || isAdmin()) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /lessonPlans/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner() && ('topic' in request.resource.data) && isValidLessonPlan(request.resource.data);
+      allow update: if (isDocOwner() || isAdmin()) && isValidLessonPlan(request.resource.data) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /resourcePacks/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner();
+      allow update: if (isDocOwner() || isAdmin()) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /curriculumGuides/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner() && isValidCurriculumGuide(request.resource.data);
+      allow update: if (isDocOwner() || isAdmin()) && isValidCurriculumGuide(request.resource.data) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /assessments/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner();
+      allow update: if (isDocOwner() || isAdmin()) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /curriculumFiles/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner() && isValidCurriculumFile(request.resource.data);
+      allow update: if (isDocOwner() || isAdmin()) && isValidCurriculumFile(request.resource.data) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /curriculumFolders/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isNewDocOwner() && isValidCurriculumFolder(request.resource.data);
+      allow update: if (isDocOwner() || isAdmin()) && isValidCurriculumFolder(request.resource.data) && areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

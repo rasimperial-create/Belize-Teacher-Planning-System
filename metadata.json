@@ -1,0 +1,6 @@
+{
+  "name": "Belize Teacher Planning System",
+  "description": "A premium, AI-powered platform for Belize primary school teachers to manage curriculum, pacing, planning, and classroom resources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

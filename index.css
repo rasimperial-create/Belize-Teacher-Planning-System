@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer utilities {
+  .page-break-inside-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+
+/* Fix html2canvas oklch error by providing hex fallbacks for common colors */
+.lesson-plan-document {
+  background-color: #ffffff !important;
+  color: #0f172a !important; /* slate-900 */
+}
+
+.lesson-plan-document .bg-slate-50 {
+  background-color: #f8fafc !important;
+}
+
+.lesson-plan-document .bg-indigo-600 {
+  background-color: #4f46e5 !important;
+}
+
+.lesson-plan-document .text-indigo-600 {
+  color: #4f46e5 !important;
+}
+
+.lesson-plan-document .border-indigo-600 {
+  border-color: #4f46e5 !important;
+}
+
+.lesson-plan-document .text-slate-500 {
+  color: #64748b !important;
+}
+
+.lesson-plan-document .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+.lesson-plan-document .bg-indigo-50 {
+  background-color: #eef2ff !important;
+}
+
+.lesson-plan-document .text-emerald-500 {
+  color: #10b981 !important;
+}
+
+.lesson-plan-document .bg-emerald-600 {
+  background-color: #059669 !important;
+}
+
+.lesson-plan-document .border-slate-100 {
+  border-color: #f1f5f9 !important;
+}
+
+.lesson-plan-document .border-slate-200 {
+  border-color: #e2e8f0 !important;
+}
+
+.lesson-plan-document .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
+.lesson-plan-document .bg-slate-200 {
+  background-color: #e2e8f0 !important;
+}
+
+.lesson-plan-document .text-slate-700 {
+  color: #334155 !important;
+}
+
+.lesson-plan-document .text-slate-800 {
+  color: #1e293b !important;
+}
+
+.lesson-plan-document .bg-indigo-400 {
+  background-color: #818cf8 !important;
+}
+
+.lesson-plan-document .text-indigo-500 {
+  color: #6366f1 !important;
+}
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .lesson-plan-document {
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+  }
+
+  /* Ensure background colors don't print unless forced */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Force white background for printing */
+  .bg-white {
+    background-color: white !important;
+  }
+
+  /* Hide UI elements */
+  nav, .sidebar, button, .action-bar {
+    display: none !important;
+  }
+
+  /* Adjust typography for print */
+  h1, h2, h3, h4, h5, h6 {
+    color: #000000 !important;
+  }
+
+  p, li, span {
+    color: #1a1a1a !important;
+  }
+
+  /* Page margins */
+  @page {
+    margin: 2cm;
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores teacher profile information and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "school": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "role": { "type": "string", "enum": ["teacher", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "CurriculumEntry": {
+      "title": "Curriculum Entry",
+      "description": "A single learning outcome or topic from the national curriculum.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "cycle": { "type": "string" },
+        "strand": { "type": "string" },
+        "topic": { "type": "string" },
+        "subtopic": { "type": "string" },
+        "learningOutcomes": { "type": "array", "items": { "type": "string" } },
+        "authorUid": { "type": "string" },
+        "guideId": { "type": "string" }
+      },
+      "required": ["grade", "subject", "strand", "topic", "authorUid"]
+    },
+    "CurriculumGuide": {
+      "title": "Curriculum Guide",
+      "description": "Metadata for an uploaded curriculum guide file.",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string" },
+        "fileType": { "type": "string" },
+        "uploadDate": { "type": "string", "format": "date-time" },
+        "uploadedBy": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "cycles": { "type": "array", "items": { "type": "string" } },
+        "topicCount": { "type": "number" },
+        "outcomeCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Processing", "Needs Review", "Completed"] },
+        "rawText": { "type": "string" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["fileName", "fileType", "uploadDate", "uploadedBy", "grade", "subject", "status", "authorUid"]
+    },
+    "AcademicCalendar": {
+      "title": "Academic Calendar",
+      "description": "School year dates, cycles, and holidays.",
+      "type": "object",
+      "properties": {
+        "year": { "type": "string" },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "cycles": { "type": "object" },
+        "holidays": { "type": "array" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["year", "authorUid"]
+    },
+    "PacingMap": {
+      "title": "Pacing Map",
+      "description": "Distribution of curriculum topics across a cycle.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "cycle": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "weeks": { "type": "array" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["cycle", "grade", "subject", "authorUid"]
+    },
+    "UnitPlan": {
+      "title": "Unit Plan",
+      "description": "High-level plan for a group of related lessons.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "pacingMapId": { "type": "string" },
+        "duration": { "type": "string" },
+        "bigIdea": { "type": "string" },
+        "essentialQuestions": { "type": "array" },
+        "priorKnowledge": { "type": "string" },
+        "learningOutcomes": { "type": "array" },
+        "successCriteria": { "type": "array" },
+        "activities": { "type": "array" },
+        "vocabulary": { "type": "array" },
+        "differentiation": { "type": "string" },
+        "resources": { "type": "array" },
+        "assessment": { "type": "string" },
+        "crossCurricular": { "type": "string" },
+        "skills21stCentury": { "type": "array" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["title", "pacingMapId", "authorUid"]
+    },
+    "WeeklyPlan": {
+      "title": "Weekly Plan",
+      "description": "Daily breakdown of topics for a specific week.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "pacingMapId": { "type": "string" },
+        "weekNumber": { "type": "number" },
+        "topic": { "type": "string" },
+        "focus": { "type": "string" },
+        "dailyLessons": { "type": "array" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["pacingMapId", "weekNumber", "authorUid"]
+    },
+    "LessonPlan": {
+      "title": "Lesson Plan",
+      "description": "Detailed 5E model lesson plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "weeklyPlanId": { "type": "string" },
+        "date": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "duration": { "type": "string" },
+        "topic": { "type": "string" },
+        "subtopic": { "type": "string" },
+        "objectives": { "type": "array" },
+        "learningOutcomes": { "type": "array" },
+        "successCriteria": { "type": "array" },
+        "materials": { "type": "array" },
+        "priorKnowledge": { "type": "string" },
+        "introduction": { "type": "string" },
+        "development": { "type": "string" },
+        "guidedPractice": { "type": "string" },
+        "independentPractice": { "type": "string" },
+        "assessment": { "type": "string" },
+        "closure": { "type": "string" },
+        "homework": { "type": "string" },
+        "reflection": { "type": "string" },
+        "differentiation": { "type": "string" },
+        "accommodations": { "type": "string" },
+        "isCompleted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Not Started", "Draft", "Planned", "Taught", "Completed", "Skipped"] },
+        "weekNumber": { "type": "number" },
+        "cycle": { "type": "string" },
+        "lessonSequence": { "type": "number" },
+        "linkedCurriculumIds": { "type": "array", "items": { "type": "string" } },
+        "linkedPacingWeek": { "type": "number" },
+        "plannedDate": { "type": "string" },
+        "completedDate": { "type": "string" },
+        "carriedForward": { "type": "boolean" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["topic", "authorUid", "status", "weekNumber", "cycle"]
+    },
+    "ResourcePack": {
+      "title": "Resource Pack",
+      "description": "Generated materials for a lesson.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "teacherNotes": { "type": "string" },
+        "studentNotes": { "type": "string" },
+        "boardWork": { "type": "string" },
+        "activities": { "type": "object" },
+        "worksheets": { "type": "object" },
+        "assessment": { "type": "object" },
+        "visualAids": { "type": "object" },
+        "materialsList": { "type": "array" },
+        "homework": { "type": "string" },
+        "videoAssistant": { "type": "object" },
+        "teacherDisplaySupport": { "type": "string" }
+      },
+      "required": ["lessonId", "authorUid"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Quiz, test, or rubric.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "content": { "type": "string" },
+        "answerKey": { "type": "string" },
+        "outcomes": { "type": "array" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["title", "type", "authorUid"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profile documents."
+    },
+    "/curriculum/{id}": {
+      "schema": "CurriculumEntry",
+      "description": "Curriculum topics and outcomes."
+    },
+    "/calendars/{id}": {
+      "schema": "AcademicCalendar",
+      "description": "Academic calendars."
+    },
+    "/pacingMaps/{id}": {
+      "schema": "PacingMap",
+      "description": "Cycle pacing maps."
+    },
+    "/unitPlans/{id}": {
+      "schema": "UnitPlan",
+      "description": "Unit plans."
+    },
+    "/weeklyPlans/{id}": {
+      "schema": "WeeklyPlan",
+      "description": "Weekly plans."
+    },
+    "/lessonPlans/{id}": {
+      "schema": "LessonPlan",
+      "description": "Daily lesson plans."
+    },
+    "/resourcePacks/{id}": {
+      "schema": "ResourcePack",
+      "description": "Lesson resource packs."
+    },
+    "/assessments/{id}": {
+      "schema": "Assessment",
+      "description": "Quizzes and tests."
+    },
+    "/curriculumGuides/{id}": {
+      "schema": "CurriculumGuide",
+      "description": "Uploaded curriculum guide documents."
+    }
+  }
+}
